@@ -1,0 +1,8 @@
+{
+  "uuid": "cpuly@chipmunk-sm",
+  "name": "CPUly",
+  "description": "Minimal CPU load indicator with notification triggers.",
+  "shell-version": ["51"],
+  "url": "https://github.com/chipmunk-sm/CPUly",
+  "settings-schema": "org.gnome.shell.extensions.cpuly"
+}

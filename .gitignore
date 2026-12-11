@@ -1,0 +1,11 @@
+/.vs
+/.vscode
+/.idea
+
+*.shell-extension.zip
+/dist
+gschemas.compiled
+install-*.log
+
+node_modules/
+sharCpu/

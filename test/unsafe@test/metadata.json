@@ -1,0 +1,6 @@
+{
+  "uuid": "unsafe@test",
+  "name": "Unsafe mode for tests",
+  "description": "Enables org.gnome.Shell.Eval in the test container.",
+  "shell-version": ["51"]
+}
