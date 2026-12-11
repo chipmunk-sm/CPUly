@@ -25,10 +25,20 @@ function readCpu() {
 
 const Indicator = GObject.registerClass(
 class Indicator extends PanelMenu.Button {
-    _init() {
+    _init(onClick) {
         super._init(0.0, 'CPUly', true);
+        this._onClick = onClick;
         this._label = new St.Label({text: '--%', y_align: Clutter.ActorAlign.CENTER});
         this.add_child(this._label);
+    }
+
+    vfunc_event(event) {
+        const type = event.type();
+        if (type === Clutter.EventType.BUTTON_PRESS || type === Clutter.EventType.TOUCH_BEGIN) {
+            this._onClick();
+            return Clutter.EVENT_STOP;
+        }
+        return Clutter.EVENT_PROPAGATE;
     }
 
     setLoad(load) {
@@ -41,7 +51,7 @@ class Indicator extends PanelMenu.Button {
 export default class CPUlyExtension extends Extension {
     enable() {
         this._settings = this.getSettings();
-        this._indicator = new Indicator();
+        this._indicator = new Indicator(() => this.openPreferences());
         Main.panel.addToStatusArea(this.uuid, this._indicator);
         this._loadTriggers();
         [this._total, this._idle] = readCpu();

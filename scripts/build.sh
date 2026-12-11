@@ -10,7 +10,7 @@ command -v cygpath >/dev/null && SRC=$(cygpath -m "$ROOT")
 MSYS_NO_PATHCONV=1 docker run --rm -v "$SRC:/src" -w /src "$IMAGE" sh -c "
   glib-compile-schemas --strict --dry-run extension/schemas &&
   mkdir -p dist &&
-  gnome-extensions pack extension --force --out-dir dist"
+  gnome-extensions pack extension --extra-source=../data/cpuly.svg --force --out-dir dist"
 echo "dist/$UUID.shell-extension.zip"
 
 if [ -d "$ROOT/sharCpu" ]; then

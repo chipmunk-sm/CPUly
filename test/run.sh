@@ -57,11 +57,43 @@ eval_js "Main.panel.statusArea['$UUID']._label.text"
 sleep 4
 eval_js "Main.panel.statusArea['$UUID']._label.text"
 
-echo "== prefs"
-gnome-extensions prefs "$UUID" &
-sleep 6
+AT="const C = imports.gi.Clutter, G = imports.gi.GLib; const b = Main.panel.statusArea['$UUID']; const [x, y] = b.get_transformed_position(); const [w, h] = b.get_transformed_size();"
+MOVE="$AT global._testPointer.notify_absolute_motion(G.get_monotonic_time(), x + w / 2, y + h / 2); 'moved'"
+CLICK="$AT const d = global._testPointer; d.notify_button(G.get_monotonic_time(), C.BUTTON_PRIMARY, C.ButtonState.PRESSED); d.notify_button(G.get_monotonic_time(), C.BUTTON_PRIMARY, C.ButtonState.RELEASED); 'clicked'"
+TAP="$AT const d = global._testTouch; d.notify_touch_down(G.get_monotonic_time(), 0, x + w / 2, y + h / 2); d.notify_touch_up(G.get_monotonic_time(), 0); 'tapped'"
+PREFS="global.display.list_all_windows().filter(w => w.get_wm_class() === 'org.gnome.Shell.Extensions')"
+eval_js "const C = imports.gi.Clutter; const s = global.stage.context.get_backend().get_default_seat(); global._testPointer = s.create_virtual_device(C.InputDeviceType.POINTER_DEVICE); global._testTouch = s.create_virtual_device(C.InputDeviceType.TOUCHSCREEN_DEVICE); 'devices'"
+sleep 1
+eval_js "$MOVE"
+sleep 1
+eval_js "$MOVE"
+sleep 1
+eval_js "JSON.stringify(global.get_pointer())"
+
+wait_prefs() {
+  for i in $(seq 20); do
+    eval_js "$PREFS.length" | grep -q "'$1'" && { echo "prefs windows: $1 after ${i}s"; return; }
+    sleep 1
+  done
+  echo "FAIL: prefs windows not $1"
+}
+
+echo "== prefs on click"
+eval_js "$PREFS.length"
+eval_js "$CLICK"
+wait_prefs 1
+sleep 2
+eval_js "JSON.stringify($PREFS.map(w => w.get_title()))"
 gdbus call --session --dest org.gnome.Shell.Screenshot --object-path /org/gnome/Shell/Screenshot \
   --method org.gnome.Shell.Screenshot.Screenshot false false "$OUT/prefs.png"
+eval_js "$PREFS.forEach(w => w.delete(global.get_current_time())); 'closed'"
+wait_prefs 0
+
+echo "== prefs on tap"
+eval_js "$TAP"
+wait_prefs 1
+eval_js "$PREFS.forEach(w => w.delete(global.get_current_time())); 'closed'"
+wait_prefs 0
 
 echo "== disable"
 gnome-extensions disable "$UUID"

@@ -92,5 +92,12 @@ export default class CPUlyPreferences extends ExtensionPreferences {
             addRow(DEFAULT_TRIGGER).expanded = true;
             save();
         });
+
+        const about = new Adw.PreferencesGroup({title: 'About'});
+        page.add(about);
+        const link = new Adw.ActionRow({title: 'CPUly on GitHub', subtitle: this.metadata.url, activatable: true});
+        link.add_suffix(new Gtk.Image({icon_name: 'adw-external-link-symbolic'}));
+        link.connect('activated', () => new Gtk.UriLauncher({uri: this.metadata.url}).launch(window, null, null));
+        about.add(link);
     }
 }
